@@ -1,0 +1,8 @@
+let lookback = 365d;
+let cutoff = ago(90d);
+SecurityEvent
+| where TimeGenerated >= ago(365d) and EventID == 4624
+| summarize lastSuccess = max(TimeGenerated) by Account
+| where lastSuccess < cutoff
+| project Account, lastSuccess
+| sort by lastSuccess asc
