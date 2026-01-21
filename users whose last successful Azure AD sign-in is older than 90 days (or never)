@@ -1,0 +1,9 @@
+let cutoff = ago(90d);
+let successes = SigninLogs
+| where ResultType == 0
+| summarize lastSuccess = max(TimeGenerated) by UserPrincipalName;
+AADUsers
+| join kind=leftouter successes on UserPrincipalName
+| where isnull(lastSuccess) or lastSuccess < cutoff
+| project UserPrincipalName, DisplayName, lastSuccess
+| sort by lastSuccess asc
